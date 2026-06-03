@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0EA5E9">
+    <meta name="description" content="Cas.ai - A special birthday gift AI for Cas">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Cas.ai">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="icon-192.png">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <title>✨ Cas.ai - Birthday Gift for Cas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="particle-canvas"></canvas>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <!-- close button visible only on mobile so the user can dismiss menu -->
+                <button class="sidebar-close" id="sidebarClose" onclick="toggleSidebar()" aria-label="Close sidebar">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div class="bot-avatar">
+                    <div class="avatar-ring"></div>
+                    <img src="icon-192.png" alt="Bokskie.AI" onerror="this.style.display='none'">
+                    <div class="avatar-default"><i class="fas fa-robot"></i></div>
+                    <div class="online-dot"></div>
+                </div>
+                <h2>Bokskie.AI</h2>
+                <p class="tagline">Personal AI of Cas</p>
+            </div>
+            
+            <div class="sidebar-content">
+                <!-- User Profile Section -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-user"></i> Profile</h3>
+                    <div class="profile-card">
+                        <div class="profile-avatar">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="profile-info">
+                            <span class="profile-name">Cas</span>
+                            <span class="profile-status"><span class="status-dot"></span>Online • 17y/o Luzon</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions in Sidebar -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                    <div class="sidebar-buttons">
+                        <button class="sidebar-btn" onclick="sendMessageFromSidebar('joke')">
+                            <i class="fas fa-laugh-squint"></i> Tell Joke
+                        </button>
+                        <button class="sidebar-btn" onclick="sendMessageFromSidebar('poem')">
+                            <i class="fas fa-feather-alt"></i> Love Poem
+                        </button>
+                        <button class="sidebar-btn" onclick="sendMessageFromSidebar('fact')">
+                            <i class="fas fa-lightbulb"></i> Random Fact
+                        </button>
+                        <button class="sidebar-btn" onclick="sendMessageFromSidebar('quote')">
+                            <i class="fas fa-quote-left"></i> Motivation
+                        </button>
+                        <button class="sidebar-btn party-btn" onclick="sendMessageFromSidebar('party')">
+                            <i class="fas fa-party-hat"></i> Party
+                        </button>
+                        <button class="sidebar-btn game-btn" onclick="sendMessageFromSidebar('game')">
+                            <i class="fas fa-gamepad"></i> Game
+                        </button>
+                        <button class="sidebar-btn" onclick="sendMessageFromSidebar('weather')">
+                            <i class="fas fa-cloud-sun"></i> Weather
+                        </button>
+                        <button class="sidebar-btn" onclick="sendMessageFromSidebar('time')">
+                            <i class="fas fa-clock"></i> What Time?
+                        </button>
+                        <button class="sidebar-btn" onclick="sendMessageFromSidebar('date')">
+                            <i class="fas fa-calendar"></i> Today's Date
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Daily Story Section -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-book-open"></i> Daily Story</h3>
+                    <div class="story-card" onclick="showDailyStory()">
+                        <div class="story-icon">📖</div>
+                        <div class="story-preview">
+                            <span class="story-title">Tap to read!</span>
+                            <span class="story-meta">New story every day</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Theme Section -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-palette"></i> Theme</h3>
+                    <div class="theme-selector" id="themeSelector">
+                        <!-- Theme dots will be populated by JS -->
+                    </div>
+                </div>
+                
+                <!-- Fun Facts Section -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-star"></i> Did You Know?</h3>
+                    <div class="fact-box" id="sidebarFact">
+                        <p>Loading fun fact...</p>
+                    </div>
+                </div>
+                
+                <!-- Settings Section -->
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-cog"></i> Settings</h3>
+                    <div class="settings-list">
+                        <button class="setting-btn" id="installBtn" style="display: none;" onclick="installApp()">
+                            <i class="fas fa-download"></i> Install App
+                            <span class="toggle">FREE</span>
+                        </button>
+                        <button class="setting-btn" onclick="toggleDarkMode()">
+                            <i class="fas fa-moon"></i> Dark Mode
+                            <span class="toggle" id="darkModeToggle">OFF</span>
+                        </button>
+                        <button class="setting-btn" onclick="testMealNotification()">
+                            <i class="fas fa-bell"></i> Test Notification
+                            <span class="toggle">TRY</span>
+                        </button>
+                        <button class="setting-btn" onclick="toggleSound()">
+                            <i class="fas fa-volume-up"></i> Sound
+                            <span class="toggle" id="soundToggle">ON</span>
+                        </button>
+                        <button class="setting-btn" onclick="runDiagnostics()">
+                            <i class="fas fa-vial"></i> Run Diagnostics
+                        </button>
+                        <button class="setting-btn" onclick="clearChat()">
+                            <i class="fas fa-trash"></i> Clear Chat
+                        </button>
+                        <button class="setting-btn" onclick="resetGuessGameScore()">
+                            <i class="fas fa-redo"></i> Reset Game Score
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Made by Section -->
+                <div class="sidebar-footer">
+                    <p>Birthday gift made with 💜 by <strong>JZ</strong></p>
+                    <p class="version">Version 2.0</p>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Chat Area -->
+        <main class="main-content">
+            <!-- Mobile Menu Toggle -->
+            <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <!-- Header -->
+            <div class="header">
+                <div class="header-left">
+                    <div class="header-avatar">
+                        <div class="avatar-pulse"></div>
+                        <img src="icon-192.png" alt="Bokskie.AI" onerror="this.style.display='none'">
+                        <div class="avatar-fallback"><i class="fas fa-robot"></i></div>
+                    </div>
+                    <div class="header-info">
+                        <h1>Bokskie.AI</h1>
+                        <p class="header-status"><span class="status-indicator"></span>Online • Smart AI</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <select id="languageSelect" class="language-select" onchange="changeLanguage(this.value)">
+                        <option value="tl">🇵🇭 TL</option>
+                        <option value="en">🇺🇸 EN</option>
+                    </select>
+                    <button class="clear-btn" onclick="clearChat()" title="Clear Chat">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Area -->
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot-message">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            ✨ <strong>Hi! Ako si Bokskie.AI!</strong><br><br>
+                            Ang iyong special birthday AI friend na ginawa ni JZ ng 💜 bilang gift para sa iyo, Cas!<br><br>
+                            Makatulong ako sa:<br>
+                            📚 Sumagot ng mga tanong<br>
+                            💬 Makipag-chat<br>
+                            😊 Magsabi ng jokes<br>
+                            💡 Magbahagi ng facts<br>
+                            💕 Magbigay ng advice<br>
+                            🧮 Gumawa ng math<br>
+                            🌤️ Sabihin ang weather<br>
+                            🕐 Sabihin ang oras<br>
+                            🎯 At marami pa!<br><br>
+                            Gustong makipag-usap tayo? 🤔
+                        </div>
+                        <div class="message-time">Just now</div>
+                    </div>
+                </div>
+
+                <!-- Typing Indicator -->
+                <div id="typingIndicator" class="typing-indicator" style="display: none;">
+                    <div class="typing-avatar"><i class="fas fa-robot"></i></div>
+                    <div class="typing-content">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Action Buttons -->
+            <div class="quick-actions-wrapper">
+                <button class="nav-btn left" onclick="scrollQuickActions('left')" aria-label="Previous buttons">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div class="buttons-container" id="buttonsContainer">
+                    <button class="quick-btn gift-btn" onclick="sendFlowers()">
+                        <span class="btn-icon">🎁</span>
+                        <span class="btn-text">Birthday Gift</span>
+                    </button>
+                    <button class="quick-btn party-btn" onclick="sendBirthdaySurprise()">
+                        <span class="btn-icon">🎉</span>
+                        <span class="btn-text">Party</span>
+                    </button>
+                    <button class="quick-btn game-btn" onclick="startGuessGame()">
+                        <span class="btn-icon">🕹️</span>
+                        <span class="btn-text">Game</span>
+                    </button>
+                    <button class="quick-btn" onclick="startBirthdayWish()">
+                        <span class="btn-icon">🕯️</span>
+                        <span class="btn-text">Wish</span>
+                    </button>
+                    <button class="quick-btn" onclick="sendLovePoem()">
+                        <span class="btn-icon">📜</span>
+                        <span class="btn-text">Tula</span>
+                    </button>
+                    <button class="quick-btn" onclick="sendHugot()">
+                        <span class="btn-icon">💔</span>
+                        <span class="btn-text">Hugot</span>
+                    </button>
+                    <button class="quick-btn" onclick="sendPickupLine()">
+                        <span class="btn-icon">😊</span>
+                        <span class="btn-text">Pick-up</span>
+                    </button>
+                    <button class="quick-btn" onclick="sendMessageFromSidebar('joke')">
+                        <span class="btn-icon">😂</span>
+                        <span class="btn-text">Jokes</span>
+                    </button>
+                    <button class="quick-btn" onclick="sendMessageFromSidebar('fact')">
+                        <span class="btn-icon">💡</span>
+                        <span class="btn-text">Facts</span>
+                    </button>
+                    <button class="quick-btn" onclick="sendRelationshipAdvice()">
+                        <span class="btn-icon">💕</span>
+                        <span class="btn-text">Advice</span>
+                    </button>
+                    <button class="quick-btn" onclick="sendCompliment()">
+                        <span class="btn-icon">😍</span>
+                        <span class="btn-text">Compliment</span>
+                    </button>
+                    <button class="quick-btn" onclick="sendKilig()">
+                        <span class="btn-icon">🥺</span>
+                        <span class="btn-text">Kilig</span>
+                    </button>
+                    <button class="quick-btn" onclick="sendSweetMessage()">
+                        <span class="btn-icon">💕</span>
+                        <span class="btn-text">Sweet</span>
+                    </button>
+                    <button class="quick-btn" onclick="sendAdvice()">
+                        <span class="btn-icon">💡</span>
+                        <span class="btn-text">Payo</span>
+                    </button>
+                    <button class="quick-btn" onclick="sendRandomQuizFact()">
+                        <span class="btn-icon">🧠</span>
+                        <span class="btn-text">Review</span>
+                    </button>
+                    <button class="quick-btn" onclick="startGeneralQuiz()">
+                        <span class="btn-icon">📚</span>
+                        <span class="btn-text">Quiz</span>
+                    </button>
+                    <button class="quick-btn" onclick="sendFullStory()">
+                        <span class="btn-icon">📜</span>
+                        <span class="btn-text">Story</span>
+                    </button>
+                    <button class="quick-btn" onclick="prepareChallenge()">
+                        <span class="btn-icon">🧠</span>
+                        <span class="btn-text">Hamon</span>
+                    </button>
+                    <button class="quick-btn" onclick="startGuessGame()">
+                        <span class="btn-icon">🎮</span>
+                        <span class="btn-text">Laro</span>
+                    </button>
+                    <button class="quick-btn" onclick="sendMessageFromSidebar('story')">
+                        <span class="btn-icon">📖</span>
+                        <span class="btn-text">Creator</span>
+                    </button>
+                </div>
+                <button class="nav-btn right" onclick="scrollQuickActions('right')" aria-label="Next buttons">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-container">
+                <form onsubmit="sendMessage(event)" class="input-form">
+                    <button type="button" class="emoji-btn" onclick="toggleEmojiPicker()">
+                        <i class="fas fa-smile"></i>
+                    </button>
+                    <input 
+                        type="text" 
+                        id="messageInput" 
+                        class="message-input" 
+                        placeholder="Type a message to Bokskie.AI..."
+                        autocomplete="off"
+                        enterkeyhint="send"
+                    >
+                    <button type="submit" class="send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+                <div id="emojiPicker" class="emoji-panel" aria-hidden="true"></div>
+            </div>
+        </main>
+        
+        <!-- Sidebar Overlay for Mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        
+        <!-- Clear Chat Confirmation Modal -->
+        <div id="clearChatModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Clear Chat History?</h2>
+                    <button class="modal-close" onclick="closeClearChatModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p>⚠️ Are you sure you want to clear all chat history?</p>
+                    <p class="warning-text">This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-btn modal-cancel" onclick="closeClearChatModal()">Cancel</button>
+                    <button class="modal-btn modal-confirm" onclick="confirmClearChat()">Clear Chat</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+    <script src="sw.js"></script>
+</body>
+</html>
